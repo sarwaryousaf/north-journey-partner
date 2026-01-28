@@ -1,9 +1,12 @@
 fastapi
-uvicorn
-sqlalchemy
+uvicorn[standard]
+motor
+beanie
 pydantic
+email-validator
 passlib[bcrypt]
 python-jose[cryptography]
 python-multipart
 jinja2
 aiofiles
+python-dotenv

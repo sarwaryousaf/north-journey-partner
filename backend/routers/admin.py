@@ -1,15 +1,15 @@
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy.orm import Session
 from typing import List
-from backend.database import get_db
-from backend.models import User, Destination, Tour, UserRole
-from backend.schemas import DestinationCreate, DestinationResponse, TourCreate, TourResponse, TourWithDestination, ChatLogResponse
+from backend.models import User, Destination, Tour, UserRole, Booking, Visitor, ChatLog, GalleryImage
+from backend.schemas import DestinationCreate, DestinationResponse, TourCreate, TourResponse, TourWithDestination, ChatLogResponse, GalleryImageResponse
 from backend.auth import get_current_user
 from backend.utils import seeding
+from beanie import PydanticObjectId
+from datetime import datetime, timedelta
 
 router = APIRouter(prefix="/api/admin", tags=["Admin"])
 
-def check_admin(user: User = Depends(get_current_user)):
+async def check_admin(user: User = Depends(get_current_user)):
     # Simple role check, expand if needed
     if user.role != UserRole.ADMIN and user.role != UserRole.STAFF:
          raise HTTPException(status_code=403, detail="Not authorized")
@@ -18,70 +18,73 @@ def check_admin(user: User = Depends(get_current_user)):
 # --- Destinations ---
 
 @router.post("/destinations", response_model=DestinationResponse)
-def create_destination(destination: DestinationCreate, db: Session = Depends(get_db), current_user: User = Depends(check_admin)):
+async def create_destination(destination: DestinationCreate, current_user: User = Depends(check_admin)):
     db_dest = Destination(**destination.dict())
-    db.add(db_dest)
-    db.commit()
-    db.refresh(db_dest)
+    await db_dest.create()
     return db_dest
 
 @router.put("/destinations/{destination_id}", response_model=DestinationResponse)
-def update_destination(destination_id: int, destination: DestinationCreate, db: Session = Depends(get_db), current_user: User = Depends(check_admin)):
-    db_dest = db.query(Destination).filter(Destination.id == destination_id).first()
+async def update_destination(destination_id: str, destination: DestinationCreate, current_user: User = Depends(check_admin)):
+    db_dest = await Destination.get(destination_id)
     if not db_dest:
         raise HTTPException(status_code=404, detail="Destination not found")
     
-    for key, value in destination.dict().items():
+    # Update fields
+    req_data = destination.dict(exclude_unset=True)
+    for key, value in req_data.items():
         setattr(db_dest, key, value)
     
-    db.commit()
-    db.refresh(db_dest)
+    await db_dest.save()
     return db_dest
 
 @router.delete("/destinations/{destination_id}")
-def delete_destination(destination_id: int, db: Session = Depends(get_db), current_user: User = Depends(check_admin)):
-    db_dest = db.query(Destination).filter(Destination.id == destination_id).first()
+async def delete_destination(destination_id: str, current_user: User = Depends(check_admin)):
+    db_dest = await Destination.get(destination_id)
     if not db_dest:
         raise HTTPException(status_code=404, detail="Destination not found")
-    db.delete(db_dest)
-    db.commit()
+    await db_dest.delete()
     return {"message": "Destination deleted"}
 
 # --- Tours ---
 
 @router.post("/tours", response_model=TourResponse)
-def create_tour(tour: TourCreate, db: Session = Depends(get_db), current_user: User = Depends(check_admin)):
-    # Validate destination exists
-    dest = db.query(Destination).filter(Destination.id == tour.destination_id).first()
-    if not dest:
-        raise HTTPException(status_code=404, detail="Destination not found")
+async def create_tour(tour: TourCreate, current_user: User = Depends(check_admin)):
+    # Validate destination exists if provided
+    if tour.destination_id:
+        dest = await Destination.get(tour.destination_id)
+        if not dest:
+            raise HTTPException(status_code=404, detail="Destination not found")
         
-    db_tour = Tour(**tour.dict())
-    db.add(db_tour)
-    db.commit()
-    db.refresh(db_tour)
+    tour_data = tour.dict()
+    if tour.destination_id:
+        tour_data['destination_id'] = str(tour.destination_id)
+        
+    db_tour = Tour(**tour_data)
+    await db_tour.create()
     return db_tour
 
 @router.put("/tours/{tour_id}", response_model=TourResponse)
-def update_tour(tour_id: int, tour: TourCreate, db: Session = Depends(get_db), current_user: User = Depends(check_admin)):
-    db_tour = db.query(Tour).filter(Tour.id == tour_id).first()
+async def update_tour(tour_id: str, tour: TourCreate, current_user: User = Depends(check_admin)):
+    db_tour = await Tour.get(tour_id)
     if not db_tour:
         raise HTTPException(status_code=404, detail="Tour not found")
         
-    for key, value in tour.dict().items():
+    req_data = tour.dict(exclude_unset=True)
+    if 'destination_id' in req_data and req_data['destination_id']:
+        req_data['destination_id'] = str(req_data['destination_id'])
+        
+    for key, value in req_data.items():
         setattr(db_tour, key, value)
     
-    db.commit()
-    db.refresh(db_tour)
+    await db_tour.save()
     return db_tour
 
 @router.delete("/tours/{tour_id}")
-def delete_tour(tour_id: int, db: Session = Depends(get_db), current_user: User = Depends(check_admin)):
-    db_tour = db.query(Tour).filter(Tour.id == tour_id).first()
+async def delete_tour(tour_id: str, current_user: User = Depends(check_admin)):
+    db_tour = await Tour.get(tour_id)
     if not db_tour:
         raise HTTPException(status_code=404, detail="Tour not found")
-    db.delete(db_tour)
-    db.commit()
+    await db_tour.delete()
     return {"message": "Tour deleted"}
 
 # --- Gallery ---
@@ -89,15 +92,12 @@ from fastapi import File, UploadFile, Form
 import shutil
 import os
 import uuid
-from backend.models import GalleryImage
-from backend.schemas import GalleryImageResponse 
 
 @router.post("/gallery/upload", response_model=GalleryImageResponse)
 async def upload_gallery_image(
     title: str = Form(...), 
     caption: str = Form(...), 
     file: UploadFile = File(...), 
-    db: Session = Depends(get_db), 
     current_user: User = Depends(check_admin)
 ):
     # Define upload directory
@@ -122,99 +122,88 @@ async def upload_gallery_image(
         caption=caption,
         image_url=web_path
     )
-    db.add(db_image)
-    db.commit()
-    db.refresh(db_image)
+    await db_image.create()
     
     return db_image
 
 @router.delete("/gallery/{image_id}")
-def delete_gallery_image(image_id: int, db: Session = Depends(get_db), current_user: User = Depends(check_admin)):
-    db_image = db.query(GalleryImage).filter(GalleryImage.id == image_id).first()
+async def delete_gallery_image(image_id: str, current_user: User = Depends(check_admin)):
+    db_image = await GalleryImage.get(image_id)
     if not db_image:
         raise HTTPException(status_code=404, detail="Image not found")
     
-    # Use full path to delete file, handling both forward and back slashes for safety 
-    # (though web_path was stored with forward slashes)
+    # Use full path to delete file
     try:
         if db_image.image_url.startswith("/"):
             file_to_delete = db_image.image_url.lstrip("/")
         else:
             file_to_delete = db_image.image_url
         
-        # Security/Sanity Check: Make sure it's inside static/uploads
+        # Security/Sanity Check
         if "static/uploads" in file_to_delete and os.path.exists(file_to_delete):
             os.remove(file_to_delete)
     except Exception as e:
         print(f"Error deleting file: {e}") # Non-blocking
 
-    db.delete(db_image)
-    db.commit()
+    await db_image.delete()
     return {"message": "Image deleted"}
 
-from backend.models import ChatLog, Visitor, Booking
-from backend.schemas import ChatLogResponse
-
 @router.get("/chat-logs", response_model=List[ChatLogResponse])
-def get_chat_logs(db: Session = Depends(get_db), current_user: User = Depends(check_admin)):
-    return db.query(ChatLog).order_by(ChatLog.timestamp.desc()).limit(100).all()
+async def get_chat_logs(current_user: User = Depends(check_admin)):
+    return await ChatLog.find_all().sort("-timestamp").limit(100).to_list()
 
 # --- Stats ---
 
 @router.get("/stats")
-def get_admin_stats(period: str = "day", db: Session = Depends(get_db), current_user: User = Depends(check_admin)):
-    from sqlalchemy import func, extract
-    from datetime import datetime, timedelta
-
-    total_visitors = db.query(Visitor).count()
-    total_bookings = db.query(Booking).count()
+async def get_admin_stats(period: str = "day", current_user: User = Depends(check_admin)):
+    
+    total_visitors = await Visitor.count()
+    total_bookings = await Booking.count()
     
     # Base query for visitor trends
     thirty_days_ago = datetime.utcnow() - timedelta(days=30)
     
+    match_stage = {}
+    date_format = "%Y-%m-%d"
+    
     if period == "month":
-        # Group by Year and Month
-        visitor_stats = db.query(
-            func.strftime('%Y-%m', Visitor.visit_time).label('period_label'),
-            func.count(Visitor.id).label('count')
-        ).group_by('period_label')\
-         .order_by('period_label')\
-         .all()
+        date_format = "%Y-%m"
+        # Maybe last 12 months?
+        match_stage = {"visit_time": {"$gte": datetime.utcnow() - timedelta(days=365)}}
     elif period == "week":
-        # Group by Year and Week
-        visitor_stats = db.query(
-            func.strftime('%Y-W%W', Visitor.visit_time).label('period_label'),
-            func.count(Visitor.id).label('count')
-        ).group_by('period_label')\
-         .order_by('period_label')\
-         .all()
+        date_format = "%Y-W%V" # ISO Week
+        match_stage = {"visit_time": {"$gte": datetime.utcnow() - timedelta(days=90)}}
     else:
         # Default: Daily for last 30 days
-        visitor_stats = db.query(
-            func.date(Visitor.visit_time).label('period_label'),
-            func.count(Visitor.id).label('count')
-        ).filter(Visitor.visit_time >= thirty_days_ago)\
-         .group_by('period_label')\
-         .order_by('period_label')\
-         .all()
+        match_stage = {"visit_time": {"$gte": thirty_days_ago}}
 
-    visitor_trends = [{"date": s.period_label, "count": s.count} for s in visitor_stats]
+    pipeline = [
+        {"$match": match_stage},
+        {"$group": {
+            "_id": {"$dateToString": {"format": date_format, "date": "$visit_time"}},
+            "count": {"$sum": 1}
+        }},
+        {"$sort": {"_id": 1}}
+    ]
+    
+    visitor_stats = await Visitor.aggregate(pipeline).to_list()
+    visitor_trends = [{"date": s["_id"], "count": s["count"]} for s in visitor_stats]
     
     # NEW: Visitors by Page
-    visitors_by_page = db.query(
-        Visitor.page_visited,
-        func.count(Visitor.id).label('count')
-    ).group_by(Visitor.page_visited).all()
-    
-    page_stats = [{"page": s.page_visited, "count": s.count} for s in visitors_by_page]
+    page_pipeline = [
+        {"$group": {"_id": "$page_visited", "count": {"$sum": 1}}},
+        {"$sort": {"count": -1}},
+        {"$limit": 10}
+    ]
+    visitors_by_page = await Visitor.aggregate(page_pipeline).to_list()
+    page_stats = [{"page": s["_id"], "count": s["count"]} for s in visitors_by_page]
 
     # NEW: Bookings by Status
-    bookings_by_status = db.query(
-        Booking.status,
-        func.count(Booking.id).label('count')
-    ).group_by(Booking.status).all()
-    
-    status_stats = [{"status": s.status, "count": s.count} for s in bookings_by_status]
+    status_pipeline = [
+        {"$group": {"_id": "$status", "count": {"$sum": 1}}}
+    ]
+    bookings_by_status = await Booking.aggregate(status_pipeline).to_list()
+    status_stats = [{"status": s["_id"], "count": s["count"]} for s in bookings_by_status]
     
     return {
         "total_visitors": total_visitors,
@@ -227,33 +216,33 @@ def get_admin_stats(period: str = "day", db: Session = Depends(get_db), current_
 # --- Maintenance/Seeding ---
 
 @router.post("/maintenance/seed-data")
-def run_seed_data(current_user: User = Depends(check_admin)):
+async def run_seed_data(current_user: User = Depends(check_admin)):
     try:
-        seeding.seed_destinations()
+        await seeding.seed_destinations()
         return {"message": "General data seeded successfully"}
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
 @router.post("/maintenance/seed-packages")
-def run_seed_packages(current_user: User = Depends(check_admin)):
+async def run_seed_packages(current_user: User = Depends(check_admin)):
     try:
-        seeding.seed_all() # seed_all handles both destinations and tours
+        await seeding.seed_all() 
         return {"message": "All packages and destinations seeded"}
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
 @router.post("/maintenance/seed-analytics")
-def run_seed_analytics(current_user: User = Depends(check_admin)):
+async def run_seed_analytics(current_user: User = Depends(check_admin)):
     try:
-        seeding.seed_analytics()
+        await seeding.seed_analytics()
         return {"message": "Simulated analytics data generated"}
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
 @router.post("/maintenance/seed-chatbot")
-def run_seed_chatbot(current_user: User = Depends(check_admin)):
+async def run_seed_chatbot(current_user: User = Depends(check_admin)):
     try:
-        seeding.seed_chatbot_kb()
+        await seeding.seed_chatbot_kb()
         return {"message": "Chatbot knowledge base seeded from JSON"}
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))

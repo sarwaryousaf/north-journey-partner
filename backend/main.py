@@ -1,19 +1,20 @@
 from fastapi import FastAPI, Request
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
-from backend.database import engine, Base, SessionLocal
+from backend.database import init_db
 from backend.models import Visitor
 from backend.routers import public, auth, admin, booking, chatbot
 import os
-
-# Create database tables
-Base.metadata.create_all(bind=engine)
 
 app = FastAPI(
     title="North Journey Partner",
     description="Backend for North Journey Partner",
     version="1.0.0"
 )
+
+@app.on_event("startup")
+async def on_startup():
+    await init_db()
 
 # Visitor Tracking Middleware
 @app.middleware("http")
@@ -22,18 +23,14 @@ async def log_visitor(request: Request, call_next):
     # but for simplicity let's log all hits to the root or specific pages
     path = request.url.path
     if not path.startswith("/static") and not path.startswith("/api"):
-        db = SessionLocal()
         try:
             visitor = Visitor(
                 ip_address=request.client.host,
                 page_visited=path
             )
-            db.add(visitor)
-            db.commit()
+            await visitor.create()
         except:
             pass # Don't block request on logging error
-        finally:
-            db.close()
             
     response = await call_next(request)
     return response

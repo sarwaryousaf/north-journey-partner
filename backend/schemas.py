@@ -1,7 +1,8 @@
 from pydantic import BaseModel
-from typing import List, Optional
+from typing import List, Optional, Union
 from datetime import datetime
 from backend.models import UserRole, TourPackageType, BookingStatus
+from beanie import PydanticObjectId
 
 # User Schemas
 class UserBase(BaseModel):
@@ -13,7 +14,7 @@ class UserCreate(UserBase):
     password: str
 
 class UserResponse(UserBase):
-    id: int
+    id: PydanticObjectId
     class Config:
         from_attributes = True
 
@@ -28,13 +29,13 @@ class DestinationCreate(DestinationBase):
     pass
 
 class DestinationResponse(DestinationBase):
-    id: int
+    id: PydanticObjectId
     class Config:
         from_attributes = True
 
 # Tour Schemas
 class TourBase(BaseModel):
-    destination_id: Optional[int] = None
+    destination_id: Optional[PydanticObjectId] = None
     package_type: TourPackageType
     price: float
     duration: str
@@ -45,35 +46,30 @@ class TourCreate(TourBase):
     pass
 
 class TourWithDestination(TourBase):
-    id: int
+    id: PydanticObjectId
     destination: Optional[DestinationResponse] = None
     class Config:
         from_attributes = True
 
 class TourResponse(TourBase):
-    id: int
-    # destination relationship might cause recursion if not careful, keeping it simple for now or using a nested schema if needed
+    id: PydanticObjectId
     class Config:
         from_attributes = True
 
 # Booking Schemas
-from typing import List, Optional, Union
-
-# ... (rest of imports)
-
 class BookingBase(BaseModel):
     user_name: str
     user_email: str
     user_phone: str
-    tour_id: Optional[int] = None
-    travel_date: Union[datetime, str] # More flexible for frontend strings
+    tour_id: Optional[PydanticObjectId] = None
+    travel_date: Union[datetime, str]
     travelers: Optional[int] = 1
 
 class BookingCreate(BookingBase):
     pass
 
 class BookingResponse(BookingBase):
-    id: int
+    id: PydanticObjectId
     status: BookingStatus
     created_at: datetime
     tour: Optional[TourResponse] = None
@@ -92,7 +88,7 @@ class KBCreate(KBBase):
     pass
 
 class KBResponse(KBBase):
-    id: int
+    id: PydanticObjectId
     class Config:
         from_attributes = True
 
@@ -106,7 +102,7 @@ class ChatLogCreate(ChatLogBase):
     pass
 
 class ChatLogResponse(ChatLogBase):
-    id: int
+    id: PydanticObjectId
     timestamp: datetime
     class Config:
         from_attributes = True
@@ -121,7 +117,7 @@ class GalleryImageCreate(GalleryImageBase):
     pass
 
 class GalleryImageResponse(GalleryImageBase):
-    id: int
+    id: PydanticObjectId
     uploaded_at: datetime
     class Config:
         from_attributes = True

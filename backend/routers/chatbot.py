@@ -1,7 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException, WebSocket, WebSocketDisconnect
-from sqlalchemy.orm import Session
 from typing import List
-from backend.database import get_db, SessionLocal
 from backend.models import KnowledgeBase, ChatLog, User, UserRole
 from backend.schemas import KBCreate, KBResponse
 from backend.auth import get_current_user
@@ -11,21 +9,19 @@ router = APIRouter(prefix="/api/chatbot", tags=["Chatbot"])
 
 # Admin Knowledge Base Management
 @router.post("/kb", response_model=KBResponse)
-def create_kb_item(kb: KBCreate, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+async def create_kb_item(kb: KBCreate, current_user: User = Depends(get_current_user)):
     if current_user.role != UserRole.ADMIN and current_user.role != UserRole.STAFF:
         raise HTTPException(status_code=403, detail="Not authorized")
     db_kb = KnowledgeBase(**kb.dict())
-    db.add(db_kb)
-    db.commit()
-    db.refresh(db_kb)
+    await db_kb.create()
     return db_kb
 
 @router.get("/kb", response_model=List[KBResponse])
-def get_kb_items(db: Session = Depends(get_db)):
+async def get_kb_items():
     # Public can view? Maybe restricted to admin for management, but chatbot needs to query it internally.
     # We'll expose a public list or just keep it for admin management.
     # For now, let's keep it generally accessible or authorized. The internal search doesn't use this endpoint.
-    return db.query(KnowledgeBase).filter(KnowledgeBase.is_active == True).all()
+    return await KnowledgeBase.find(KnowledgeBase.is_active == True).to_list()
 
 # Chat Logic
 class ConnectionManager:
@@ -47,18 +43,18 @@ manager = ConnectionManager()
 @router.websocket("/ws/{client_id}")
 async def websocket_endpoint(websocket: WebSocket, client_id: str):
     await manager.connect(websocket)
-    db = SessionLocal() # Use a fresh session for the websocket lifecycle
+    # No session needed for Beanie
     try:
         while True:
             data = await websocket.receive_text()
             
             # Log User Message
             log_user = ChatLog(session_id=client_id, sender="user", message=data)
-            db.add(log_user)
-            db.commit()
+            await log_user.create()
 
             # Search Knowledge Base
-            kb_items = db.query(KnowledgeBase).filter(KnowledgeBase.is_active == True).all()
+            # Fetch all active items (caching this would be better for performance)
+            kb_items = await KnowledgeBase.find(KnowledgeBase.is_active == True).to_list()
             response = "I'm sorry, I couldn't find a perfect match for that. Could you try rephrasing your question or asking about our destinations like Hunza, Skardu, or Fairy Meadows?"
             
             user_msg_lower = data.lower().strip()
@@ -105,11 +101,10 @@ async def websocket_endpoint(websocket: WebSocket, client_id: str):
             
             # Log Bot Response
             log_bot = ChatLog(session_id=client_id, sender="bot", message=response)
-            db.add(log_bot)
-            db.commit()
+            await log_bot.create()
             
             await manager.send_personal_message(response, websocket)
     except WebSocketDisconnect:
         manager.disconnect(websocket)
     finally:
-        db.close()
+        pass # No session to close

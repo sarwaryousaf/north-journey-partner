@@ -1,7 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordRequestForm
-from sqlalchemy.orm import Session
-from backend.database import get_db
 from backend.models import User
 from backend.auth import verify_password, create_access_token, get_password_hash
 from backend.schemas import UserCreate, UserResponse
@@ -10,9 +8,9 @@ from datetime import timedelta
 router = APIRouter(prefix="/api/auth", tags=["Auth"])
 
 @router.post("/login")
-def login_for_access_token(form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)):
+async def login_for_access_token(form_data: OAuth2PasswordRequestForm = Depends()):
     print(f"Login attempt for: {form_data.username}")
-    user = db.query(User).filter(User.email == form_data.username).first()
+    user = await User.find_one(User.email == form_data.username)
     if not user:
         print("User not found")
     else:
@@ -32,9 +30,9 @@ def login_for_access_token(form_data: OAuth2PasswordRequestForm = Depends(), db:
     return {"access_token": access_token, "token_type": "bearer"}
 
 @router.post("/register", response_model=UserResponse)
-def register_user(user: UserCreate, db: Session = Depends(get_db)):
+async def register_user(user: UserCreate):
     # Check if user exists
-    db_user = db.query(User).filter(User.email == user.email).first()
+    db_user = await User.find_one(User.email == user.email)
     if db_user:
         raise HTTPException(status_code=400, detail="Email already registered")
     
@@ -45,7 +43,5 @@ def register_user(user: UserCreate, db: Session = Depends(get_db)):
         password_hash=hashed_password,
         role=user.role
     )
-    db.add(new_user)
-    db.commit()
-    db.refresh(new_user)
+    await new_user.create()
     return new_user

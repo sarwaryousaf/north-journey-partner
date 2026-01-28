@@ -1,6 +1,6 @@
-from sqlalchemy import Column, Integer, String, Text, Boolean, ForeignKey, DateTime, Float, Enum as SqEnum
-from sqlalchemy.orm import relationship
-from backend.database import Base
+from typing import Optional, List
+from beanie import Document, Link
+from pydantic import BaseModel, Field
 from datetime import datetime
 import enum
 
@@ -8,22 +8,26 @@ class UserRole(str, enum.Enum):
     ADMIN = "admin"
     STAFF = "staff"
 
-class User(Base):
-    __tablename__ = "users"
-    id = Column(Integer, primary_key=True, index=True)
-    name = Column(String, index=True)
-    email = Column(String, unique=True, index=True)
-    password_hash = Column(String)
-    role = Column(SqEnum(UserRole), default=UserRole.ADMIN)
+class User(Document):
+    name: str
+    email: str
+    password_hash: str
+    role: UserRole = UserRole.ADMIN
 
-class Destination(Base):
-    __tablename__ = "destinations"
-    id = Column(Integer, primary_key=True, index=True)
-    name = Column(String, index=True)
-    description = Column(Text)
-    best_season = Column(String)
-    images = Column(Text) # JSON string or comma separated URLs
-    tours = relationship("Tour", back_populates="destination")
+    class Settings:
+        name = "users"
+
+class Destination(Document):
+    name: str
+    description: str
+    best_season: str
+    images: str # JSON string or comma separated URLs
+    
+    # Relationships can be handled by queries, or we can add a list of links if needed.
+    # For now, we'll keep it simple and query Tours by destination_id.
+
+    class Settings:
+        name = "destinations"
 
 class TourPackageType(str, enum.Enum):
     BUDGET = "budget"
@@ -32,66 +36,69 @@ class TourPackageType(str, enum.Enum):
     CULTURAL = "cultural"
     ADVENTURE = "adventure"
 
-class Tour(Base):
-    __tablename__ = "tours"
-    id = Column(Integer, primary_key=True, index=True)
-    destination_id = Column(Integer, ForeignKey("destinations.id"))
-    package_type = Column(SqEnum(TourPackageType))
-    price = Column(Float)
-    duration = Column(String) # e.g. "5 Days"
-    description = Column(Text)
-    title = Column(String) # e.g. "5 Days Hunza Luxury Trip"
-    destination = relationship("Destination", back_populates="tours")
-    bookings = relationship("Booking", back_populates="tour")
+class Tour(Document):
+    destination_id: Optional[str] = None # Storing ID as string (ObjectId)
+    package_type: TourPackageType
+    price: float
+    duration: str
+    description: str
+    title: str
+    
+    class Settings:
+        name = "tours"
 
 class BookingStatus(str, enum.Enum):
     PENDING = "pending"
     CONFIRMED = "confirmed"
     CANCELLED = "cancelled"
 
-class Booking(Base):
-    __tablename__ = "bookings"
-    id = Column(Integer, primary_key=True, index=True)
-    user_name = Column(String)
-    user_email = Column(String)
-    user_phone = Column(String)
-    tour_id = Column(Integer, ForeignKey("tours.id"))
-    travel_date = Column(DateTime)
-    travelers = Column(Integer)
-    status = Column(SqEnum(BookingStatus), default=BookingStatus.PENDING)
-    created_at = Column(DateTime, default=datetime.utcnow)
-    tour = relationship("Tour", back_populates="bookings")
+class Booking(Document):
+    user_name: str
+    user_email: str
+    user_phone: str
+    tour_id: Optional[str] = None # Storing ID as string
+    travel_date: datetime
+    travelers: int
+    status: BookingStatus = BookingStatus.PENDING
+    created_at: datetime = Field(default_factory=datetime.utcnow)
 
-class KnowledgeBase(Base):
-    __tablename__ = "knowledge_base"
-    id = Column(Integer, primary_key=True, index=True)
-    category = Column(String, index=True)
-    keywords = Column(Text) # Comma separated
-    question = Column(Text)
-    answer = Column(Text)
-    is_active = Column(Boolean, default=True)
+    class Settings:
+        name = "bookings"
 
-class ChatLog(Base):
-    __tablename__ = "chat_logs"
-    id = Column(Integer, primary_key=True, index=True)
-    session_id = Column(String, index=True)
-    sender = Column(String) # "user" or "bot"
-    message = Column(Text)
-    timestamp = Column(DateTime, default=datetime.utcnow)
+class KnowledgeBase(Document):
+    category: str
+    keywords: str # Comma separated
+    question: str
+    answer: str
+    is_active: bool = True
 
-class Visitor(Base):
-    __tablename__ = "visitors"
-    id = Column(Integer, primary_key=True, index=True)
-    ip_address = Column(String)
-    page_visited = Column(String)
-    user_agent = Column(String, nullable=True)
-    referer = Column(String, nullable=True)
-    visit_time = Column(DateTime, default=datetime.utcnow)
+    class Settings:
+        name = "knowledge_base"
 
-class GalleryImage(Base):
-    __tablename__ = "gallery_images"
-    id = Column(Integer, primary_key=True, index=True)
-    title = Column(String)
-    caption = Column(Text)
-    image_url = Column(String)
-    uploaded_at = Column(DateTime, default=datetime.utcnow)
+class ChatLog(Document):
+    session_id: str
+    sender: str # "user" or "bot"
+    message: str
+    timestamp: datetime = Field(default_factory=datetime.utcnow)
+
+    class Settings:
+        name = "chat_logs"
+
+class Visitor(Document):
+    ip_address: str
+    page_visited: str
+    user_agent: Optional[str] = None
+    referer: Optional[str] = None
+    visit_time: datetime = Field(default_factory=datetime.utcnow)
+
+    class Settings:
+        name = "visitors"
+
+class GalleryImage(Document):
+    title: str
+    caption: str
+    image_url: str
+    uploaded_at: datetime = Field(default_factory=datetime.utcnow)
+
+    class Settings:
+        name = "gallery_images"
