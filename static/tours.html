@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tour Packages | North Journey Partner</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Playfair+Display:wght@700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+
+<body>
+    <nav>
+        <a href="/" class="logo">North Journey Partner</a>
+        <ul>
+            <li><a href="/">Home</a></li>
+            <li><a href="/destinations.html">Destinations</a></li>
+            <li><a href="/tours.html">Tours</a></li>
+            <li><a href="/gallery.html">Gallery</a></li>
+            <li><a href="/booking.html">Booking</a></li>
+            <li><a href="/about.html">About Us</a></li>
+            <li><a href="/contact.html">Contact</a></li>
+        </ul>
+    </nav>
+
+    <header class="hero" style="height: 50vh; background-image: url('/static/images/cover.jpg');">
+        <h1>Our Exclusive Tour Packages</h1>
+    </header>
+
+    <section class="section">
+        <div class="grid" id="tours-container">
+            <!-- Loading... -->
+            <p>Loading tours...</p>
+        </div>
+    </section>
+
+    <footer>
+        <p>&copy; 2023-2026 North Journey Partner. All rights reserved.</p>
+    </footer>
+
+    <!-- Chat Toggle Button -->
+    <div class="chat-toggle" onclick="toggleChat()">
+        💬
+    </div>
+
+    <!-- Chat Widget -->
+    <div class="chat-widget" id="chat-widget">
+        <div class="chat-header">
+            <span>North Journey Partner Chat</span>
+            <button onclick="toggleChat()"
+                style="background:none; border:none; color:white; cursor:pointer; font-size:1.2rem;">&times;</button>
+        </div>
+        <div class="chat-messages" id="chat-messages">
+            <div class="message bot">Hello! I'm your North Journey Partner guide. How can I help you plan your trip?
+            </div>
+        </div>
+        <div class="chat-input-area">
+            <input type="text" id="chat-input" class="chat-input" placeholder="Type a message...">
+            <button class="btn" onclick="sendMessage()">Send</button>
+        </div>
+    </div>
+
+    <script src="/static/js/app.js"></script>
+    <script src="/static/js/chat.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            const container = document.getElementById('tours-container');
+            const tours = await fetchData('/api/public/tours');
+
+            if (tours && tours.length > 0) {
+                container.innerHTML = tours.map(tour => `
+                    <div class="card">
+                        <img src="${tour.destination.images ? tour.destination.images : 'https://placehold.co/400x300'}" alt="${tour.title}">
+                        <div class="card-content">
+                            <span style="font-size: 0.8rem; background: #3498db; color: white; padding: 2px 8px; border-radius: 4px;">${tour.package_type}</span>
+                            <h3 class="card-title">${tour.title}</h3>
+                            <p><strong>Duration:</strong> ${tour.duration}</p>
+                            <p><strong>Price:</strong> <strong>Rs. ${tour.price.toLocaleString()}</strong></p>
+                            <p class="card-text">${tour.description.substring(0, 100)}...</p>
+                            <a href="/booking.html?tourId=${tour.id}" class="btn">Book Now</a>
+                        </div>
+                    </div>
+                `).join('');
+            } else {
+                container.innerHTML = '<p>No tours available at the moment.</p>';
+            }
+        });
+    </script>
+</body>
+
+</html>

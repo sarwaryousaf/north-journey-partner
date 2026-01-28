@@ -1,0 +1,14 @@
+# NJP - Add to .gitignore
+__pycache__/
+*.pyc
+*.pyo
+*.db
+database.db
+gb_tourism.db
+.env
+venv/
+env/
+*.log
+.DS_Store
+static/uploads/*
+!static/uploads/.gitkeep

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Destinations | North Journey Partner</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Playfair+Display:wght@700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+
+<body>
+    <nav>
+        <a href="/" class="logo">North Journey Partner</a>
+        <ul>
+            <li><a href="/">Home</a></li>
+            <li><a href="/destinations.html">Destinations</a></li>
+            <li><a href="/tours.html">Tours</a></li>
+            <li><a href="/gallery.html">Gallery</a></li>
+            <li><a href="/booking.html">Booking</a></li>
+            <li><a href="/about.html">About Us</a></li>
+            <li><a href="/contact.html">Contact</a></li>
+        </ul>
+    </nav>
+
+    <header class="hero" style="height: 50vh; background-image: url('/static/images/cover.jpg');">
+        <h1>Explore Gilgit-Baltistan</h1>
+    </header>
+
+    <section class="section">
+        <div class="grid" id="destinations-container">
+            <!-- Placeholder Content until API is populated -->
+            <div class="card">
+                <img src="https://placehold.co/400x300?text=Hunza" alt="Hunza">
+                <div class="card-content">
+                    <h3 class="card-title">Hunza</h3>
+                    <p class="card-text">Famous for its longevity and scenery.</p>
+                </div>
+            </div>
+            <div class="card">
+                <img src="https://placehold.co/400x300?text=Skardu" alt="Skardu">
+                <div class="card-content">
+                    <h3 class="card-title">Skardu</h3>
+                    <p class="card-text">Climber's paradise.</p>
+                </div>
+            </div>
+            <div class="card">
+                <img src="https://placehold.co/400x300?text=Gilgit" alt="Gilgit">
+                <div class="card-content">
+                    <h3 class="card-title">Gilgit</h3>
+                    <p class="card-text">The hub of the north.</p>
+                </div>
+            </div>
+            <div class="card">
+                <img src="https://placehold.co/400x300?text=Deosai" alt="Deosai">
+                <div class="card-content">
+                    <h3 class="card-title">Deosai Plains</h3>
+                    <p class="card-text">Land of the Giants.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>&copy; 2023-2026 North Journey Partner. All rights reserved.</p>
+    </footer>
+
+    <!-- Chat Toggle Button -->
+    <div class="chat-toggle" onclick="toggleChat()">
+        💬
+    </div>
+
+    <!-- Chat Widget -->
+    <div class="chat-widget" id="chat-widget">
+        <div class="chat-header">
+            <span>North Journey Partner Chat</span>
+            <button onclick="toggleChat()"
+                style="background:none; border:none; color:white; cursor:pointer; font-size:1.2rem;">&times;</button>
+        </div>
+        <div class="chat-messages" id="chat-messages">
+            <div class="message bot">Hello! I'm your North Journey Partner guide. How can I help you plan your trip?
+            </div>
+        </div>
+        <div class="chat-input-area">
+            <input type="text" id="chat-input" class="chat-input" placeholder="Type a message...">
+            <button class="btn" onclick="sendMessage()">Send</button>
+        </div>
+    </div>
+
+    <script src="/static/js/app.js"></script>
+    <script src="/static/js/chat.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            const container = document.getElementById('destinations-container');
+            const destinations = await fetchData('/api/public/destinations');
+
+            if (destinations && destinations.length > 0) {
+                container.innerHTML = destinations.map(dest => `
+                    <div class="card">
+                        <img src="${dest.images ? dest.images : 'https://placehold.co/400x300'}" alt="${dest.name}">
+                        <div class="card-content">
+                            <h3 class="card-title">${dest.name}</h3>
+                            <p><strong>Best Season:</strong> ${dest.best_season}</p>
+                            <p class="card-text">${dest.description}</p>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        });
+    </script>
+</body>
+
+</html>

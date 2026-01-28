@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>North Journey Partner | Explore the North</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Playfair+Display:wght@700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+
+<body>
+
+    <!-- Navigation -->
+    <nav>
+        <a href="/" class="logo">North Journey Partner</a>
+        <ul>
+            <li><a href="/">Home</a></li>
+            <li><a href="/destinations.html">Destinations</a></li>
+            <li><a href="/tours.html">Tours</a></li>
+            <li><a href="/gallery.html">Gallery</a></li>
+            <li><a href="/booking.html">Booking</a></li>
+            <li><a href="/about.html">About Us</a></li>
+            <li><a href="/contact.html">Contact</a></li>
+        </ul>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="hero"
+        style="background-image: linear-gradient(var(--hero-overlay), var(--hero-overlay)), url('https://www.travelertrails.com/wp-content/uploads/2022/11/Fairy-Meadows-2.jpg ');">
+        <h1>Explore the majestic beauty of Gilgit-Baltistan</h1>
+        <p>Discover untouched beauty, towering mountains, crystal-clear lakes, and timeless culture.
+            Experience adventure, peace, and nature’s wonders in the heart of Pakistan’s north.
+        </p>
+        <ul>
+            <li>Hunza Valley</li>
+            <li>Skardu & Deosai</li>
+            <li>Fairy Meadows</li>
+            <li>Khunjerab Pass</li>
+            <li>Karakoram Mountains</li>
+        </ul>
+        <p>Plan your dream journey with us — where every trip becomes a lifetime memory.</p>
+        <div style="display: flex; gap: 15px; justify-content: center; margin-top: 1rem;">
+            <a href="/booking.html" class="btn btn-large">Book Your Trip</a>
+            <a href="/tours.html" class="btn btn-large"
+                style="background: rgba(255,255,255,0.2); border: 2px solid white;">View Our Tours</a>
+        </div>
+    </header>
+
+    <!-- Featured Destinations -->
+    <section class="section">
+        <h2 class="section-title">Popular Destinations</h2>
+        <div class="grid" id="featured-destinations">
+            <!-- Content loaded via JS -->
+            <div class="card">
+                <img src="https://tse2.mm.bing.net/th/id/OIP.oB9ELwQRJZvSIe5F0y9hUwHaE6?cb=defcachec2&rs=1&pid=ImgDetMain&o=7&rm=3"
+                    alt="Hunza">
+                <div class="card-content">
+                    <h3 class="card-title">Hunza Valley</h3>
+                    <p class="card-text">Experience the rich culture and breathtaking views of Rakaposhi.</p>
+                    <a href="/destinations.html" class="btn">Explore</a>
+                </div>
+            </div>
+            <div class="card">
+                <img src="https://media-cdn.tripadvisor.com/media/photo-c/1280x250/0d/39/26/f2/upper-kachura-lake-is.jpg"
+                    alt="Skardu">
+                <div class="card-content">
+                    <h3 class="card-title">Skardu</h3>
+                    <p class="card-text">Gateway to K2 and home to the beautiful Shangrila Resort.</p>
+                    <a href="/destinations.html" class="btn">Explore</a>
+                </div>
+            </div>
+            <div class="card">
+                <img src="https://www.toptravelsights.com/wp-content/uploads/2022/08/Reflection-Lake-Fairy-Meadows-View.jpg"
+                    alt="Fairy Meadows">
+                <div class="card-content">
+                    <h3 class="card-title">Fairy Meadows</h3>
+                    <p class="card-text">A magical grassland at the base of Nanga Parbat.</p>
+                    <a href="/destinations.html" class="btn">Explore</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Chat Toggle Button -->
+    <div class="chat-toggle" onclick="toggleChat()">
+        💬
+    </div>
+
+    <!-- Chat Widget -->
+    <div class="chat-widget" id="chat-widget">
+        <div class="chat-header">
+            <span>North Journey Partner Chat</span>
+            <button onclick="toggleChat()"
+                style="background:none; border:none; color:white; cursor:pointer; font-size:1.2rem;">&times;</button>
+        </div>
+        <div class="chat-messages" id="chat-messages">
+            <div class="message bot">Hello! I'm your North Journey Partner guide. How can I help you plan your trip?
+            </div>
+        </div>
+        <div class="chat-input-area">
+            <input type="text" id="chat-input" class="chat-input" placeholder="Type a message...">
+            <button class="btn" onclick="sendMessage()">Send</button>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <p>&copy; 2023-2026 North Journey Partner. All rights reserved.</p>
+    </footer>
+
+    <script src="/static/js/app.js"></script>
+    <script src="/static/js/chat.js"></script>
+    <script>
+        // Load featured destinations on home page
+        document.addEventListener('DOMContentLoaded', async () => {
+            const container = document.getElementById('featured-destinations');
+            const data = await fetchData('/api/public/destinations');
+            if (data && data.length > 0) {
+                // Show only first 3 for home page
+                container.innerHTML = data.slice(0, 3).map(d => `
+                    <div class="card">
+                        <img src="${d.images.split(',')[0] || 'https://placehold.co/400x300'}" alt="${d.name}">
+                        <div class="card-content">
+                            <h3 class="card-title">${d.name}</h3>
+                            <p class="card-text">${d.description.substring(0, 100)}...</p>
+                            <a href="/destinations.html" class="btn">Explore</a>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        });
+    </script>
+</body>
+
+</html>

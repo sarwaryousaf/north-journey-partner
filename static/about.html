@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About Us | North Journey Partner</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Playfair+Display:wght@700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+
+<body>
+    <nav>
+        <a href="/" class="logo">North Journey Partner</a>
+        <ul>
+            <li><a href="/">Home</a></li>
+            <li><a href="/destinations.html">Destinations</a></li>
+            <li><a href="/tours.html">Tours</a></li>
+            <li><a href="/gallery.html">Gallery</a></li>
+            <li><a href="/booking.html">Booking</a></li>
+            <li><a href="/about.html">About Us</a></li>
+            <li><a href="/contact.html">Contact</a></li>
+        </ul>
+    </nav>
+
+    <header class="hero" style="height: 50vh; background-image: url('/static/images/cover.jpg');">
+        <h1>About Us</h1>
+    </header>
+
+    <section class="section" style="text-align: center; max-width: 800px;">
+        <h2>Our History</h2>
+        <p>Started in 2023, North Journey Partner was born out of a passion to share the hidden gems of Northern
+            Pakistan with the rest of the world. We are locally owned and operated, ensuring that your experience is
+            authentic and respectful of local cultures.</p>
+
+        <h2>Our Mission</h2>
+        <p>To provide safe, sustainable, and unforgettable travel experiences that support local communities and
+            preserve the natural beauty of Gilgit-Baltistan.</p>
+
+        <h2>Our Guides</h2>
+        <p>All our guides are locals with years of experience traversing the rugged terrains of the Karakoram,
+            Himalayas, and Hindukush ranges.</p>
+    </section>
+
+    <!-- Chat Toggle Button -->
+    <div class="chat-toggle" onclick="toggleChat()">
+        💬
+    </div>
+
+    <!-- Chat Widget -->
+    <div class="chat-widget" id="chat-widget">
+        <div class="chat-header">
+            <span>North Journey Partner Chat</span>
+            <button onclick="toggleChat()"
+                style="background:none; border:none; color:white; cursor:pointer; font-size:1.2rem;">&times;</button>
+        </div>
+        <div class="chat-messages" id="chat-messages">
+            <div class="message bot">Hello! I'm your North Journey Partner guide. How can I help you plan your trip?
+            </div>
+        </div>
+        <div class="chat-input-area">
+            <input type="text" id="chat-input" class="chat-input" placeholder="Type a message...">
+            <button class="btn" onclick="sendMessage()">Send</button>
+        </div>
+    </div>
+
+    <script src="/static/js/app.js"></script>
+    <script src="/static/js/chat.js"></script>
+</body>
+
+</html>

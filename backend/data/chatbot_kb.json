@@ -1,0 +1,287 @@
+{
+  "knowledge_base": [
+    {
+      "category": "general",
+      "keywords": [
+        "about",
+        "information",
+        "what is",
+        "who are"
+      ],
+      "question": "What is North Journey Partner?",
+      "answer": "North Journey Partner (NJP) is your premier travel companion for exploring the breathtaking landscapes of Gilgit-Baltistan. We specialize in customized tour packages to destinations like Hunza Valley, Skardu, Fairy Meadows, and more.",
+      "is_active": true
+    },
+    {
+      "category": "destinations",
+      "keywords": [
+        "hunza",
+        "valley",
+        "where",
+        "destination"
+      ],
+      "question": "Tell me about Hunza Valley",
+      "answer": "Hunza Valley is a mountainous valley in Gilgit-Baltistan, known for its stunning landscapes, apricot orchards, and rich cultural heritage. Best visited from April to October, it offers breathtaking views of Rakaposhi, Ultar Sar, and Lady Finger Peak.",
+      "is_active": true
+    },
+    {
+      "category": "destinations",
+      "keywords": [
+        "skardu",
+        "lake",
+        "shangri-la"
+      ],
+      "question": "What can I see in Skardu?",
+      "answer": "Skardu is home to some of Pakistan's most beautiful lakes including Satpara Lake, Upper Kachura Lake (Shangri-La), and Lower Kachura Lake. You can also visit the historic Skardu Fort and enjoy stunning mountain views.",
+      "is_active": true
+    },
+    {
+      "category": "destinations",
+      "keywords": [
+        "fairy",
+        "meadows",
+        "nanga parbat"
+      ],
+      "question": "What is Fairy Meadows?",
+      "answer": "Fairy Meadows is a grassland near one of the base camps of Nanga Parbat (the 9th highest mountain in the world). It's a paradise for trekkers and nature lovers, offering spectacular views and a serene environment.",
+      "is_active": true
+    },
+    {
+      "category": "booking",
+      "keywords": [
+        "book",
+        "booking",
+        "reserve",
+        "reservation",
+        "how to"
+      ],
+      "question": "How do I book a tour?",
+      "answer": "You can book a tour by visiting our Tours page, selecting your preferred destination and package type, then filling out the booking form with your details and preferred travel dates. We'll confirm your booking within 24 hours.",
+      "is_active": true
+    },
+    {
+      "category": "pricing",
+      "keywords": [
+        "price",
+        "cost",
+        "how much",
+        "package",
+        "rates"
+      ],
+      "question": "What are your package options?",
+      "answer": "We offer three package types: Budget (basic accommodation and transport), Standard (comfortable hotels and guided tours), and Luxury (premium hotels, private transport, and exclusive experiences). Prices vary by destination and duration.",
+      "is_active": true
+    },
+    {
+      "category": "season",
+      "keywords": [
+        "best time",
+        "season",
+        "when to visit",
+        "weather"
+      ],
+      "question": "What is the best time to visit?",
+      "answer": "The best time to visit Gilgit-Baltistan is from May to October when the weather is pleasant and roads are accessible. Summer (June-August) offers warm days, while spring (April-May) and autumn (September-October) provide milder temperatures.",
+      "is_active": true
+    },
+    {
+      "category": "contact",
+      "keywords": [
+        "contact",
+        "phone",
+        "email",
+        "reach",
+        "support"
+      ],
+      "question": "How can I contact you?",
+      "answer": "You can reach us via the Contact page on our website. We're available via email, phone, and WhatsApp. Our customer support team responds to all inquiries within 24 hours.",
+      "is_active": true
+    },
+    {
+      "category": "services",
+      "keywords": [
+        "include",
+        "services",
+        "what's included",
+        "amenities"
+      ],
+      "question": "What services are included?",
+      "answer": "Our packages typically include accommodation, transportation, guided tours, and some meals (depending on package type). Luxury packages also include premium hotels, private vehicles, and exclusive experiences. Specific inclusions vary by package.",
+      "is_active": true
+    },
+    {
+      "category": "safety",
+      "keywords": [
+        "safe",
+        "safety",
+        "secure",
+        "security"
+      ],
+      "question": "Is it safe to travel?",
+      "answer": "Yes! Gilgit-Baltistan is one of the safest regions in Pakistan for tourism. We work with experienced local guides, use well-maintained vehicles, and follow all safety protocols to ensure a secure and enjoyable journey.",
+      "is_active": true
+    },
+    {
+      "category": "greetings",
+      "keywords": [
+        "hello",
+        "hi",
+        "hey",
+        "greetings",
+        "aoa",
+        "assalam"
+      ],
+      "question": "Hello!",
+      "answer": "Assalam-o-Alaikum! Welcome to North Journey Partner. How can I help you plan your dream trip to Gilgit-Baltistan today?",
+      "is_active": true
+    },
+    {
+      "category": "farewell",
+      "keywords": [
+        "bye",
+        "goodbye",
+        "thanks",
+        "thank you",
+        "allah hafiz"
+      ],
+      "question": "Thank you!",
+      "answer": "You're very welcome! If you have any more questions, feel free to ask. Allah Hafiz and hope to see you soon in the mountains!",
+      "is_active": true
+    },
+    {
+      "category": "culture",
+      "keywords": [
+        "food",
+        "dishes",
+        "eat",
+        "local",
+        "traditional"
+      ],
+      "question": "What is the local food like?",
+      "answer": "Gilgit-Baltistan has unique traditional food! You must try:\n- **Mamtu**: Steamed dumplings filled with meat.\n- **Chapshuro**: Often called the 'Hunza Pie', a bread filled with minced meat.\n- **Gittey**: Local sausages.\n- **Apricot Soup**: A healthy traditional energetic soup.",
+      "is_active": true
+    },
+    {
+      "category": "landmarks",
+      "keywords": [
+        "attabad",
+        "lake",
+        "blue",
+        "tunnel"
+      ],
+      "question": "What is Attabad Lake?",
+      "answer": "Attabad Lake is a stunning turquoise-blue lake in Gojal Valley, created by a landslide in 2010. It's famous for its vibrant color and offers boating and jet skiing experiences.",
+      "is_active": true
+    },
+    {
+      "category": "landmarks",
+      "keywords": [
+        "passu",
+        "cones",
+        "cathedral",
+        "peaks"
+      ],
+      "question": "Tell me about Passu Cones",
+      "answer": "The Passu Cones, also known as Passu Cathedral, are a set of jagged spikes of mountains in Passu. They are one of the most photographed mountain ranges along the Karakoram Highway.",
+      "is_active": true
+    },
+    {
+      "category": "landmarks",
+      "keywords": [
+        "khunjerab",
+        "pass",
+        "china",
+        "border"
+      ],
+      "question": "What is Khunjerab Pass?",
+      "answer": "Khunjerab Pass is the highest paved international border crossing in the world (4,693 meters), connecting Pakistan and China. It's located in the Karakoram Mountains.",
+      "is_active": true
+    },
+    {
+      "category": "logistics",
+      "keywords": [
+        "internet",
+        "wifi",
+        "signal",
+        "mobile"
+      ],
+      "question": "Is there internet available?",
+      "answer": "Internet availability varies. Large towns like Gilgit and Karimabad (Hunza) have decent 4G (SCOM/Telenor). However, in remote areas like Fairy Meadows, signals can be very weak or non-existent. We recommend enjoying the digital detox!",
+      "is_active": true
+    },
+    {
+      "category": "landmarks",
+      "keywords": [
+        "ghanche",
+        "khaplu",
+        "palace",
+        "mosque",
+        "yabgo khar",
+        "chaqchan",
+        "hushe",
+        "masherbrum"
+      ],
+      "question": "What is in Ghanche?",
+      "answer": "Ghanche is a place of pure magic! ✨ You can explore the majestic **Khaplu Palace (Yabgo Khar)**, a 19th-century royal residence now restored to its former glory. Don't miss the 700-year-old **Chaqchan Mosque**, a wooden architectural marvel. For adventure seekers, **Hushe Valley** is the gateway to some of the world's most challenging peaks like Masherbrum (K1), K6, and K7. It's a land of deep history and breathtaking views!",
+      "is_active": true
+    },
+    {
+      "category": "landmarks",
+      "keywords": [
+        "shigar",
+        "fort",
+        "cold desert",
+        "sarfaranga",
+        "fong-khar",
+        "blind lake",
+        "k2",
+        "askole"
+      ],
+      "question": "Tell me about Shigar",
+      "answer": "Shigar Valley is where history meets the heavens! 🏔️ Home to the iconic **Shigar Fort (Fong-Khar)**, you can experience royal hospitality in a beautifully restored castle. The **Sarfaranga Cold Desert** is a unique sight—sand dunes surrounded by snow-capped mountains! If you're feeling adventurous, it's the gateway to the world's highest base camps, including **K2 and Broad Peak**. For a peaceful moment, visit the serene **Blind Lake** nearby.",
+      "is_active": true
+    },
+    {
+      "category": "landmarks",
+      "keywords": [
+        "kharmang",
+        "manthoka",
+        "waterfall",
+        "khamosh",
+        "kartaksho"
+      ],
+      "question": "What can I see in Kharmang?",
+      "answer": "Kharmang is nature's hidden treasure! 🌿 It's famous for the spectacular **Manthoka Waterfall**, which is a must-see for any traveler. If you explore further, you'll find the serene **Khamosh Waterfall** and the historic **Kartaksho Fort**. The valley is also known for its delicious organic apricots and apples. It's a peaceful district with incredibly warm and hospitable people who will make you feel right at home!",
+      "is_active": true
+    },
+    {
+      "category": "landmarks",
+      "keywords": [
+        "rondu",
+        "highway",
+        "karakoram",
+        "indus",
+        "tormik",
+        "shengus"
+      ],
+      "question": "Tell me about Rondu",
+      "answer": "Rondu is a dramatic and narrow valley carved by the mighty **Indus River**! 🌊 As you travel between Gilgit and Skardu, you'll witness the raw power of nature in its jagged cliffs and rushing waters. Be sure to check out **Tormik Valley** for its lush greenery and the famous **Shengus** area. It's a land of hidden gems, traditional mountain life, and stunning cliff-side views that will take your breath away!",
+      "is_active": true
+    },
+    {
+      "category": "landmarks",
+      "keywords": [
+        "astore",
+        "rama",
+        "lake",
+        "meadows",
+        "minimarg",
+        "domel",
+        "deosai"
+      ],
+      "question": "What is in Astore?",
+      "answer": "Astore is an alpine paradise! 🌲 The highlight is the crystal-clear **Rama Lake** and the lush **Rama Meadows**, where you can relax surrounded by pine forests at the foot of Nanga Parbat. If you venture further, you'll reach the heavenly **Minimarg and Domel**, known for their untouched natural beauty. Astore is also a spectacular gateway to the **Deosai National Park** (the Land of Giants), making it a dream destination for nature lovers!",
+      "is_active": true
+    }
+  ]
+}

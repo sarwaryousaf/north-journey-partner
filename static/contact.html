@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Us | North Journey Partner</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Playfair+Display:wght@700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+
+<body>
+    <nav>
+        <a href="/" class="logo">North Journey Partner</a>
+        <ul>
+            <li><a href="/">Home</a></li>
+            <li><a href="/destinations.html">Destinations</a></li>
+            <li><a href="/tours.html">Tours</a></li>
+            <li><a href="/gallery.html">Gallery</a></li>
+            <li><a href="/booking.html">Booking</a></li>
+            <li><a href="/about.html">About Us</a></li>
+            <li><a href="/contact.html">Contact</a></li>
+        </ul>
+    </nav>
+
+    <header class="hero" style="height: 50vh; background-image: url('/static/images/cover.jpg');">
+    </header>
+
+    <section class="section">
+        <div class="grid" style="grid-template-columns: 1fr 1fr;">
+            <div>
+                <h2>Contact Information</h2>
+                <p><strong>Email:</strong>mrsuhailbaba110@gmail.com</p>
+                <p><strong>Phone:</strong> +92 3495100509</p>
+                <p><strong>Address:</strong> RHQ Hospital Road Skardu, Gilgit-Baltistan, Pakistan</p>
+                <br>
+                <h3>WhatsApp Us</h3>
+                <a href="https://wa.me/923495100509" class="btn" style="background-color: #25D366;">Chat on WhatsApp</a>
+            </div>
+            <div>
+                <h2>Send us a Message</h2>
+                <form>
+                    <div class="form-group">
+                        <label>Name</label>
+                        <input type="text" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Message</label>
+                        <textarea rows="5" required></textarea>
+                    </div>
+                    <button type="submit" class="btn">Send Message</button>
+                </form>
+            </div>
+        </div>
+
+        <div style="margin-top: 3rem;">
+            <h2>Find Us</h2>
+            <!-- Embedded Google Map showing Gilgit-Baltistan region -->
+            <iframe
+                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d212990.74287394876!2d75.45383037343748!3d35.33736609999999!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x38e463e7d20a7309%3A0xb0f2fcb0a4b9e6c!2sSkardu%2C%20Gilgit-Baltistan%2C%20Pakistan!5e0!3m2!1sen!2s!4v1706000000000!5m2!1sen!2s"
+                width="100%" height="400" style="border:0; border-radius: 8px;" allowfullscreen="" loading="lazy"
+                referrerpolicy="no-referrer-when-downgrade">
+            </iframe>
+        </div>
+    </section>
+
+    <!-- Chat Toggle Button -->
+    <div class="chat-toggle" onclick="toggleChat()">
+        💬
+    </div>
+
+    <!-- Chat Widget -->
+    <div class="chat-widget" id="chat-widget">
+        <div class="chat-header">
+            <span>North Journey Partner Chat</span>
+            <button onclick="toggleChat()"
+                style="background:none; border:none; color:white; cursor:pointer; font-size:1.2rem;">&times;</button>
+        </div>
+        <div class="chat-messages" id="chat-messages">
+            <div class="message bot">Hello! I'm your North Journey Partner guide. How can I help you plan your trip?
+            </div>
+        </div>
+        <div class="chat-input-area">
+            <input type="text" id="chat-input" class="chat-input" placeholder="Type a message...">
+            <button class="btn" onclick="sendMessage()">Send</button>
+        </div>
+    </div>
+
+    <script src="/static/js/app.js"></script>
+    <script src="/static/js/chat.js"></script>
+</body>
+
+</html>
