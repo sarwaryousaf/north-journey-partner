@@ -1,12 +1,13 @@
 # North Journey Partner (NJP) - Gilgit-Baltistan Tourism Platform
 
 ## 🏔️ Overview
-A complete tourism management platform for exploring Gilgit-Baltistan, featuring admin controls, tour management, visitor analytics, and an AI chatbot.
+A complete tourism management platform for exploring Gilgit-Baltistan, featuring admin controls, tour management, visitor analytics, and an AI chatbot. Now powered by **MongoDB** for high scalability and performance.
 
 ## 🚀 Quick Start
 
 ### Prerequisites
-- Python 3.8+
+- Python 3.10+
+- MongoDB (Local or Atlas)
 - pip (Python package manager)
 
 ### Installation
@@ -16,23 +17,30 @@ A complete tourism management platform for exploring Gilgit-Baltistan, featuring
    pip install -r requirements.txt
    ```
 
-2. **Initialize Database**
-   ```bash
-   python scripts/seed_db.py
-   ```
-   This creates all tables and seeds initial data (Destinations, Tours, Admin, Chatbot, Analytics).
+2. **Environment Configuration**
+   Create a `.env` file in the root directory (see `.env.example` if available) or set the following environment variables:
+   - `MONGO_USER`: Your MongoDB username
+   - `MONGO_PASSWORD`: Your MongoDB password
+   - `MONGO_CLUSTER`: Your MongoDB cluster URL (e.g., `cluster0.abcde.mongodb.net`)
+   - `MONGO_DB`: `njp_db`
 
-3. **Run the Server**
+3. **Initialize Database**
    ```bash
-   uvicorn backend.main:app --reload
+   python -m backend.utils.reset_db
+   ```
+   This clears the database and seeds the initial Admin user and Chatbot Knowledge Base.
+
+4. **Run the Server**
+   ```bash
+   python run.py
    ```
 
-4. **Access the Platform**
+5. **Access the Platform**
    - **Public Site**: http://127.0.0.1:8000
-   - **Admin Panel**: http://127.0.0.1:8000/static/admin/dashboard.html
+   - **Admin Panel**: http://127.0.0.1:8000/static/admin/login.html
 
 ## 🔐 Admin Credentials
-- **Email**: `admin@gbtours.com`
+- **Email**: `admin@njp.com`
 - **Password**: `admin123`
 
 ## 📁 Project Structure
@@ -41,11 +49,11 @@ A complete tourism management platform for exploring Gilgit-Baltistan, featuring
 NJP/
 ├── backend/
 │   ├── data/              # Static data files (chatbot_kb.json)
-│   ├── routers/           # API route handlers
-│   ├── utils/             # Utility modules (seeding.py)
-│   ├── models.py          # Database models
+│   ├── routers/           # API route handlers (FastAPI)
+│   ├── utils/             # Utility modules (seeding, reset_db)
+│   ├── models.py          # Beanie (MongoDB) models
 │   ├── schemas.py         # Pydantic schemas
-│   ├── database.py        # Database connection
+│   ├── database.py        # MongoDB connection logic
 │   ├── auth.py            # JWT & password hashing
 │   └── main.py            # FastAPI app entry point
 ├── static/
@@ -55,9 +63,9 @@ NJP/
 │   ├── js/                # JavaScript logic
 │   ├── uploads/           # User-uploaded images
 │   └── *.html             # Public pages
-├── scripts/
-│   └── seed_db.py         # Master database seeder
-├── database.db            # SQLite database
+├── Procfile               # Deployment config for Heroku/Render
+├── vercel.json            # Deployment config for Vercel
+├── runtime.txt            # Python runtime version
 └── requirements.txt       # Python dependencies
 ```
 
@@ -71,60 +79,38 @@ NJP/
 - Photo gallery
 
 ### Admin Features
-- **Dashboard**: Visitor analytics with 30-day charts
+- **Dashboard**: Real-time visitor analytics and booking stats
 - **Manage Tours**: Create, edit, delete tour packages
 - **Manage Destinations**: Full CRUD for destinations
 - **View Bookings**: Confirm or cancel bookings
 - **Gallery**: Upload and manage images
 - **Knowledge Base**: Chatbot Q&A management
-- **Maintenance**: Re-seed data via UI
+- **Maintenance**: Seed or reset data via UI
 
 ## 💰 Currency
 All prices throughout the platform are in **Pakistani Rupees (PKR)**.
 
-## 🔄 Data Management
-
-### Seeding & Resetting Data
-To reset or initialize the database with fresh data:
-```bash
-python scripts/seed_db.py
-```
-This runs a clean seed of all components. You can also use the **Maintenance** section in the admin panel to seed individual items via the UI.
-
-## 📊 Analytics
-The admin dashboard displays:
-- Total visitors (last 30 days)
-- Total bookings
-- Daily visitor trends (bar chart powered by Chart.js)
-
 ## 🤖 AI Chatbot
-The chatbot uses a keyword-based Knowledge Base system stored in **JSON format**:
-- Knowledge base data is maintained in `chatbot_kb.json`
-- Run `python seed_chatbot.py` to load/update the chatbot knowledge
-- Admins can also add Q&A entries via the **Knowledge Base** section in admin panel
-- Supports category-based organization and keyword matching
-
-## 🖼️ Image Management
-Uploaded images are stored in `static/uploads/` and served via the `/static/uploads/` route.
+The chatbot uses a keyword-based Knowledge Base system stored in MongoDB:
+- Initial data is loaded from `backend/data/chatbot_kb.json`.
+- Admins can manage Q&A entries via the **Knowledge Base** section in the admin panel.
+- Supports category-based organization and keyword matching.
 
 ## 🔒 Security
 - JWT-based authentication
 - bcrypt password hashing
-- Admin-only routes protected by role checks
+- Admin-only routes protected by role-based access control (RBAC)
 
-## 🌐 Deployment Tips
-1. Change `SECRET_KEY` in `backend/auth.py` for production
-2. Use a production-grade database (PostgreSQL, MySQL)
-3. Set up environment variables for sensitive data
-4. Enable HTTPS
-5. Configure CORS for your domain
+## 🌐 Deployment
+The project is deployment-ready for:
+- **Vercel**: Uses `vercel.json`.
+- **Render/Heroku**: Uses `Procfile` and `runtime.txt`.
+
+**Important**: Ensure all environment variables are set in your deployment platform's dashboard.
 
 ## 📝 License
 This project is for educational and commercial use.
 
-## 👨‍💻 Support
-For issues or questions, contact the development team or refer to the codebase documentation.
-
 ---
 
-**Built with FastAPI, SQLAlchemy, and modern JavaScript**
+**Built with FastAPI, MongoDB (Beanie), and modern JavaScript**
